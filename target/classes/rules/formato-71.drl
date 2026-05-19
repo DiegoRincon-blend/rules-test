@@ -1,0 +1,622 @@
+package rules
+import com.merkagro.sena.edu.co.apirulesprueba.dto.Rule
+
+import java.util.Map;
+
+global java.util.Map data;
+global java.lang.Integer lineNumber;
+
+// Funciones reutilizables
+function boolean isEmpty(Object v) {
+    return v == null || v.toString().trim().isEmpty();
+}
+
+function boolean isInteger(Object v) {
+    return v != null && v.toString().matches("^-?\\d+$");
+}
+
+function boolean isDecimal(Object v) {
+    return v != null && v.toString().matches("^-?\\d+(\\.\\d+)?$");
+}
+
+
+
+// ============================================================================
+// CAMPO 1: CODIGO_SIC
+// ============================================================================
+
+// Regla: CODIGO_SIC obligatorio
+rule "Validar CODIGO_SIC obligatorio"
+when
+    $rule: Rule( isEmpty(getData().get("CODIGO_SIC")))
+then
+    $rule.put("CODIGO_SIC", "Error en Estructura. Inconsistencia en el campo CODIGO_SIC con el valor: " + $rule.getData().get("CODIGO_SIC") + ", el campo está vacío. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: CODIGO_SIC tipo (valores admisibles)
+rule "Validar CODIGO_SIC tipo"
+when
+    $rule: Rule(getData().get("CODIGO_SIC") != null && !isEmpty(getData().get("CODIGO_SIC")) && !getData().get("CODIGO_SIC").toString().matches("^[a-zA-Z0-9]+$"))
+then
+    $rule.put("CODIGO_SIC", "Error en Estructura. Inconsistencia en el campo CODIGO_SIC con el valor: " + $rule.getData().get("CODIGO_SIC") + " contiene caracteres no permitidos (puntos, tildes, guiones, etc.), por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: CODIGO_SIC longitud
+rule "Validar CODIGO_SIC longitud"
+when
+    $rule: Rule(getData().get("CODIGO_SIC") != null && !isEmpty(getData().get("CODIGO_SIC")) && getData().get("CODIGO_SIC").toString().length() != 4)
+then
+    $rule.put("CODIGO_SIC", "Error en Estructura. Inconsistencia en el campo CODIGO_SIC con el valor: " + $rule.getData().get("CODIGO_SIC") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: CODIGO_SIC válido
+rule "Validar CODIGO_SIC correcto"
+when
+    $rule: Rule(getData().get("CODIGO_SIC") != null && getData().get("CODIGO_SIC").toString().matches("^[a-zA-Z0-9]{4}$"))
+then
+    $rule.put("CODIGO_SIC_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 2: CP_PLANTA_MECANICA
+// ============================================================================
+
+// Regla: CP_PLANTA_MECANICA tipo
+rule "Validar CP_PLANTA_MECANICA tipo"
+when
+    $rule: Rule(getData().get("CP_PLANTA_MECANICA") != null && !isEmpty(getData().get("CP_PLANTA_MECANICA")) && !getData().get("CP_PLANTA_MECANICA").toString().matches("^-?\\d+$"))
+then
+    $rule.put("CP_PLANTA_MECANICA", "Error en Estructura. Inconsistencia en el campo CP_PLANTA_MECANICA con el valor: " + $rule.getData().get("CP_PLANTA_MECANICA") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: CP_PLANTA_MECANICA longitud
+rule "Validar CP_PLANTA_MECANICA longitud"
+when
+    $rule: Rule(getData().get("CP_PLANTA_MECANICA") != null && !isEmpty(getData().get("CP_PLANTA_MECANICA")) && getData().get("CP_PLANTA_MECANICA").toString().length() > 20)
+then
+    $rule.put("CP_PLANTA_MECANICA", "Error en Estructura. Inconsistencia en el campo CP_PLANTA_MECANICA con el valor: " + $rule.getData().get("CP_PLANTA_MECANICA") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: CP_PLANTA_MECANICA valores admisibles (rango)
+rule "Validar CP_PLANTA_MECANICA valores_admisibles"
+when
+    $rule: Rule(getData().get("CP_PLANTA_MECANICA") != null && getData().get("CP_PLANTA_MECANICA").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_PLANTA_MECANICA").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("CP_PLANTA_MECANICA", "Error en Estructura. Inconsistencia en el campo CP_PLANTA_MECANICA con el valor: " + $rule.getData().get("CP_PLANTA_MECANICA") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: CP_PLANTA_MECANICA válido
+rule "Validar CP_PLANTA_MECANICA correcto"
+when
+    $rule: Rule(getData().get("CP_PLANTA_MECANICA") != null && getData().get("CP_PLANTA_MECANICA").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_PLANTA_MECANICA").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("CP_PLANTA_MECANICA_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 3: CP_EQUIP_ESPECIFICO
+// ============================================================================
+
+// Regla: CP_EQUIP_ESPECIFICO tipo
+rule "Validar CP_EQUIP_ESPECIFICO tipo"
+when
+    $rule: Rule(getData().get("CP_EQUIP_ESPECIFICO") != null && !isEmpty(getData().get("CP_EQUIP_ESPECIFICO")) && !getData().get("CP_EQUIP_ESPECIFICO").toString().matches("^-?\\d+$"))
+then
+    $rule.put("CP_EQUIP_ESPECIFICO", "Error en Estructura. Inconsistencia en el campo CP_EQUIP_ESPECIFICO con el valor: " + $rule.getData().get("CP_EQUIP_ESPECIFICO") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: CP_EQUIP_ESPECIFICO longitud
+rule "Validar CP_EQUIP_ESPECIFICO longitud"
+when
+    $rule: Rule(getData().get("CP_EQUIP_ESPECIFICO") != null && !isEmpty(getData().get("CP_EQUIP_ESPECIFICO")) && getData().get("CP_EQUIP_ESPECIFICO").toString().length() > 20)
+then
+    $rule.put("CP_EQUIP_ESPECIFICO", "Error en Estructura. Inconsistencia en el campo CP_EQUIP_ESPECIFICO con el valor: " + $rule.getData().get("CP_EQUIP_ESPECIFICO") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: CP_EQUIP_ESPECIFICO valores admisibles
+rule "Validar CP_EQUIP_ESPECIFICO valores_admisibles"
+when
+    $rule: Rule(getData().get("CP_EQUIP_ESPECIFICO") != null && getData().get("CP_EQUIP_ESPECIFICO").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_EQUIP_ESPECIFICO").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("CP_EQUIP_ESPECIFICO", "Error en Estructura. Inconsistencia en el campo CP_EQUIP_ESPECIFICO con el valor: " + $rule.getData().get("CP_EQUIP_ESPECIFICO") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: CP_EQUIP_ESPECIFICO válido
+rule "Validar CP_EQUIP_ESPECIFICO correcto"
+when
+    $rule: Rule(getData().get("CP_EQUIP_ESPECIFICO") != null && getData().get("CP_EQUIP_ESPECIFICO").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_EQUIP_ESPECIFICO").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("CP_EQUIP_ESPECIFICO_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 4: CP_OBRAS_INSTALACIONES
+// ============================================================================
+
+// Regla: CP_OBRAS_INSTALACIONES tipo
+rule "Validar CP_OBRAS_INSTALACIONES tipo"
+when
+    $rule: Rule(getData().get("CP_OBRAS_INTALACIONES") != null && !isEmpty(getData().get("CP_OBRAS_INTALACIONES")) && !getData().get("CP_OBRAS_INTALACIONES").toString().matches("^-?\\d+$"))
+then
+    $rule.put("CP_OBRAS_INTALACIONES", "Error en Estructura. Inconsistencia en el campo CP_OBRAS_INSTALACIONES con el valor: " + $rule.getData().get("CP_OBRAS_INTALACIONES") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: CP_OBRAS_INSTALACIONES longitud
+rule "Validar CP_OBRAS_INSTALACIONES longitud"
+when
+    $rule: Rule(getData().get("CP_OBRAS_INTALACIONES") != null && !isEmpty(getData().get("CP_OBRAS_INTALACIONES")) && getData().get("CP_OBRAS_INTALACIONES").toString().length() > 20)
+then
+    $rule.put("CP_OBRAS_INTALACIONES", "Error en Estructura. Inconsistencia en el campo CP_OBRAS_INSTALACIONES con el valor: " + $rule.getData().get("CP_OBRAS_INTALACIONES") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: CP_OBRAS_INSTALACIONES valores admisibles
+rule "Validar CP_OBRAS_INSTALACIONES valores_admisibles"
+when
+    $rule: Rule(getData().get("CP_OBRAS_INTALACIONES") != null && getData().get("CP_OBRAS_INTALACIONES").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_OBRAS_INTALACIONES").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("CP_OBRAS_INTALACIONES", "Error en Estructura. Inconsistencia en el campo CP_OBRAS_INSTALACIONES con el valor: " + $rule.getData().get("CP_OBRAS_INTALACIONES") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: CP_OBRAS_INSTALACIONES válido
+rule "Validar CP_OBRAS_INSTALACIONES correcto"
+when
+    $rule: Rule(getData().get("CP_OBRAS_INTALACIONES") != null && getData().get("CP_OBRAS_INTALACIONES").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_OBRAS_INTALACIONES").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("CP_OBRAS_INTALACIONES_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 5: CP_SUMINISTRO_MONTAJE
+// ============================================================================
+
+// Regla: CP_SUMINISTRO_MONTAJE tipo
+rule "Validar CP_SUMINISTRO_MONTAJE tipo"
+when
+    $rule: Rule(getData().get("CP_SUIMINISTRO_MONTAJE") != null && !isEmpty(getData().get("CP_SUIMINISTRO_MONTAJE")) && !getData().get("CP_SUIMINISTRO_MONTAJE").toString().matches("^-?\\d+$"))
+then
+    $rule.put("CP_SUIMINISTRO_MONTAJE", "Error en Estructura. Inconsistencia en el campo CP_SUMINISTRO_MONTAJE con el valor: " + $rule.getData().get("CP_SUIMINISTRO_MONTAJE") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: CP_SUMINISTRO_MONTAJE longitud
+rule "Validar CP_SUMINISTRO_MONTAJE longitud"
+when
+    $rule: Rule(getData().get("CP_SUIMINISTRO_MONTAJE") != null && !isEmpty(getData().get("CP_SUIMINISTRO_MONTAJE")) && getData().get("CP_SUIMINISTRO_MONTAJE").toString().length() > 20)
+then
+    $rule.put("CP_SUIMINISTRO_MONTAJE", "Error en Estructura. Inconsistencia en el campo CP_SUMINISTRO_MONTAJE con el valor: " + $rule.getData().get("CP_SUIMINISTRO_MONTAJE") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: CP_SUMINISTRO_MONTAJE valores admisibles
+rule "Validar CP_SUMINISTRO_MONTAJE valores_admisibles"
+when
+    $rule: Rule(getData().get("CP_SUIMINISTRO_MONTAJE") != null && getData().get("CP_SUIMINISTRO_MONTAJE").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_SUIMINISTRO_MONTAJE").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("CP_SUIMINISTRO_MONTAJE", "Error en Estructura. Inconsistencia en el campo CP_SUMINISTRO_MONTAJE con el valor: " + $rule.getData().get("CP_SUIMINISTRO_MONTAJE") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: CP_SUMINISTRO_MONTAJE válido
+rule "Validar CP_SUMINISTRO_MONTAJE correcto"
+when
+    $rule: Rule(getData().get("CP_SUIMINISTRO_MONTAJE") != null && getData().get("CP_SUIMINISTRO_MONTAJE").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_SUIMINISTRO_MONTAJE").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("CP_SUIMINISTRO_MONTAJE_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 6: CP_FLETES_SEGUROS
+// ============================================================================
+
+// Regla: CP_FLETES_SEGUROS tipo
+rule "Validar CP_FLETES_SEGUROS tipo"
+when
+    $rule: Rule(getData().get("CP_FLETES_SEGUROS") != null && !isEmpty(getData().get("CP_FLETES_SEGUROS")) && !getData().get("CP_FLETES_SEGUROS").toString().matches("^-?\\d+$"))
+then
+    $rule.put("CP_FLETES_SEGUROS", "Error en Estructura. Inconsistencia en el campo CP_FLETES_SEGUROS con el valor: " + $rule.getData().get("CP_FLETES_SEGUROS") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: CP_FLETES_SEGUROS longitud
+rule "Validar CP_FLETES_SEGUROS longitud"
+when
+    $rule: Rule(getData().get("CP_FLETES_SEGUROS") != null && !isEmpty(getData().get("CP_FLETES_SEGUROS")) && getData().get("CP_FLETES_SEGUROS").toString().length() > 20)
+then
+    $rule.put("CP_FLETES_SEGUROS", "Error en Estructura. Inconsistencia en el campo CP_FLETES_SEGUROS con el valor: " + $rule.getData().get("CP_FLETES_SEGUROS") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: CP_FLETES_SEGUROS valores admisibles
+rule "Validar CP_FLETES_SEGUROS valores_admisibles"
+when
+    $rule: Rule(getData().get("CP_FLETES_SEGUROS") != null && getData().get("CP_FLETES_SEGUROS").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_FLETES_SEGUROS").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("CP_FLETES_SEGUROS", "Error en Estructura. Inconsistencia en el campo CP_FLETES_SEGUROS con el valor: " + $rule.getData().get("CP_FLETES_SEGUROS") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: CP_FLETES_SEGUROS válido
+rule "Validar CP_FLETES_SEGUROS correcto"
+when
+    $rule: Rule(getData().get("CP_FLETES_SEGUROS") != null && getData().get("CP_FLETES_SEGUROS").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_FLETES_SEGUROS").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("CP_FLETES_SEGUROS_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 7: CP_OBRAS_MONTAJES
+// ============================================================================
+
+// Regla: CP_OBRAS_MONTAJES tipo
+rule "Validar CP_OBRAS_MONTAJES tipo"
+when
+    $rule: Rule(getData().get("CP_OBRAS_MONTAJES") != null && !isEmpty(getData().get("CP_OBRAS_MONTAJES")) && !getData().get("CP_OBRAS_MONTAJES").toString().matches("^-?\\d+$"))
+then
+    $rule.put("CP_OBRAS_MONTAJES", "Error en Estructura. Inconsistencia en el campo CP_OBRAS_MONTAJES con el valor: " + $rule.getData().get("CP_OBRAS_MONTAJES") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: CP_OBRAS_MONTAJES longitud
+rule "Validar CP_OBRAS_MONTAJES longitud"
+when
+    $rule: Rule(getData().get("CP_OBRAS_MONTAJES") != null && !isEmpty(getData().get("CP_OBRAS_MONTAJES")) && getData().get("CP_OBRAS_MONTAJES").toString().length() > 20)
+then
+    $rule.put("CP_OBRAS_MONTAJES", "Error en Estructura. Inconsistencia en el campo CP_OBRAS_MONTAJES con el valor: " + $rule.getData().get("CP_OBRAS_MONTAJES") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: CP_OBRAS_MONTAJES valores admisibles
+rule "Validar CP_OBRAS_MONTAJES valores_admisibles"
+when
+    $rule: Rule(getData().get("CP_OBRAS_MONTAJES") != null && getData().get("CP_OBRAS_MONTAJES").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_OBRAS_MONTAJES").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("CP_OBRAS_MONTAJES", "Error en Estructura. Inconsistencia en el campo CP_OBRAS_MONTAJES con el valor: " + $rule.getData().get("CP_OBRAS_MONTAJES") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: CP_OBRAS_MONTAJES válido
+rule "Validar CP_OBRAS_MONTAJES correcto"
+when
+    $rule: Rule(getData().get("CP_OBRAS_MONTAJES") != null && getData().get("CP_OBRAS_MONTAJES").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_OBRAS_MONTAJES").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("CP_OBRAS_MONTAJES_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 8: CP_INTERCONEXION_ELECTRICA
+// ============================================================================
+
+// Regla: CP_INTERCONEXION_ELECTRICA tipo
+rule "Validar CP_INTERCONEXION_ELECTRICA tipo"
+when
+    $rule: Rule(getData().get("CP_INTERCONEXION_ELECTRICA") != null && !isEmpty(getData().get("CP_INTERCONEXION_ELECTRICA")) && !getData().get("CP_INTERCONEXION_ELECTRICA").toString().matches("^-?\\d+$"))
+then
+    $rule.put("CP_INTERCONEXION_ELECTRICA", "Error en Estructura. Inconsistencia en el campo CP_INTERCONEXION_ELECTRICA con el valor: " + $rule.getData().get("CP_INTERCONEXION_ELECTRICA") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: CP_INTERCONEXION_ELECTRICA longitud
+rule "Validar CP_INTERCONEXION_ELECTRICA longitud"
+when
+    $rule: Rule(getData().get("CP_INTERCONEXION_ELECTRICA") != null && !isEmpty(getData().get("CP_INTERCONEXION_ELECTRICA")) && getData().get("CP_INTERCONEXION_ELECTRICA").toString().length() > 20)
+then
+    $rule.put("CP_INTERCONEXION_ELECTRICA", "Error en Estructura. Inconsistencia en el campo CP_INTERCONEXION_ELECTRICA con el valor: " + $rule.getData().get("CP_INTERCONEXION_ELECTRICA") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: CP_INTERCONEXION_ELECTRICA valores admisibles
+rule "Validar CP_INTERCONEXION_ELECTRICA valores_admisibles"
+when
+    $rule: Rule(getData().get("CP_INTERCONEXION_ELECTRICA") != null && getData().get("CP_INTERCONEXION_ELECTRICA").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_INTERCONEXION_ELECTRICA").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("CP_INTERCONEXION_ELECTRICA", "Error en Estructura. Inconsistencia en el campo CP_INTERCONEXION_ELECTRICA con el valor: " + $rule.getData().get("CP_INTERCONEXION_ELECTRICA") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: CP_INTERCONEXION_ELECTRICA válido
+rule "Validar CP_INTERCONEXION_ELECTRICA correcto"
+when
+    $rule: Rule(getData().get("CP_INTERCONEXION_ELECTRICA") != null && getData().get("CP_INTERCONEXION_ELECTRICA").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_INTERCONEXION_ELECTRICA").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("CP_INTERCONEXION_ELECTRICA_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 9: CP_TERRENOS_LICENCIAMIENTOS
+// ============================================================================
+
+// Regla: CP_TERRENOS_LICENCIAMIENTOS tipo
+rule "Validar CP_TERRENOS_LICENCIAMIENTOS tipo"
+when
+    $rule: Rule(getData().get("CP_TERRENOS_LICENCIAMIENTOS") != null && !isEmpty(getData().get("CP_TERRENOS_LICENCIAMIENTOS")) && !getData().get("CP_TERRENOS_LICENCIAMIENTOS").toString().matches("^-?\\d+$"))
+then
+    $rule.put("CP_TERRENOS_LICENCIAMIENTOS", "Error en Estructura. Inconsistencia en el campo CP_TERRENOS_LICENCIAMIENTOS con el valor: " + $rule.getData().get("CP_TERRENOS_LICENCIAMIENTOS") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: CP_TERRENOS_LICENCIAMIENTOS longitud
+rule "Validar CP_TERRENOS_LICENCIAMIENTOS longitud"
+when
+    $rule: Rule(getData().get("CP_TERRENOS_LICENCIAMIENTOS") != null && !isEmpty(getData().get("CP_TERRENOS_LICENCIAMIENTOS")) && getData().get("CP_TERRENOS_LICENCIAMIENTOS").toString().length() > 20)
+then
+    $rule.put("CP_TERRENOS_LICENCIAMIENTOS", "Error en Estructura. Inconsistencia en el campo CP_TERRENOS_LICENCIAMIENTOS con el valor: " + $rule.getData().get("CP_TERRENOS_LICENCIAMIENTOS") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: CP_TERRENOS_LICENCIAMIENTOS valores admisibles
+rule "Validar CP_TERRENOS_LICENCIAMIENTOS valores_admisibles"
+when
+    $rule: Rule(getData().get("CP_TERRENOS_LICENCIAMIENTOS") != null && getData().get("CP_TERRENOS_LICENCIAMIENTOS").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_TERRENOS_LICENCIAMIENTOS").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("CP_TERRENOS_LICENCIAMIENTOS", "Error en Estructura. Inconsistencia en el campo CP_TERRENOS_LICENCIAMIENTOS con el valor: " + $rule.getData().get("CP_TERRENOS_LICENCIAMIENTOS") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: CP_TERRENOS_LICENCIAMIENTOS válido
+rule "Validar CP_TERRENOS_LICENCIAMIENTOS correcto"
+when
+    $rule: Rule(getData().get("CP_TERRENOS_LICENCIAMIENTOS") != null && getData().get("CP_TERRENOS_LICENCIAMIENTOS").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_TERRENOS_LICENCIAMIENTOS").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("CP_TERRENOS_LICENCIAMIENTOS_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 10: CP_ADECUACIONES
+// ============================================================================
+
+// Regla: CP_ADECUACIONES tipo
+rule "Validar CP_ADECUACIONES tipo"
+when
+    $rule: Rule(getData().get("CP_ADECUACIONES") != null && !isEmpty(getData().get("CP_ADECUACIONES")) && !getData().get("CP_ADECUACIONES").toString().matches("^-?\\d+$"))
+then
+    $rule.put("CP_ADECUACIONES", "Error en Estructura. Inconsistencia en el campo CP_ADECUACIONES con el valor: " + $rule.getData().get("CP_ADECUACIONES") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: CP_ADECUACIONES longitud
+rule "Validar CP_ADECUACIONES longitud"
+when
+    $rule: Rule(getData().get("CP_ADECUACIONES") != null && !isEmpty(getData().get("CP_ADECUACIONES")) && getData().get("CP_ADECUACIONES").toString().length() > 20)
+then
+    $rule.put("CP_ADECUACIONES", "Error en Estructura. Inconsistencia en el campo CP_ADECUACIONES con el valor: " + $rule.getData().get("CP_ADECUACIONES") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: CP_ADECUACIONES valores admisibles
+rule "Validar CP_ADECUACIONES valores_admisibles"
+when
+    $rule: Rule(getData().get("CP_ADECUACIONES") != null && getData().get("CP_ADECUACIONES").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_ADECUACIONES").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("CP_ADECUACIONES", "Error en Estructura. Inconsistencia en el campo CP_ADECUACIONES con el valor: " + $rule.getData().get("CP_ADECUACIONES") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: CP_ADECUACIONES válido
+rule "Validar CP_ADECUACIONES correcto"
+when
+    $rule: Rule(getData().get("CP_ADECUACIONES") != null && getData().get("CP_ADECUACIONES").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_ADECUACIONES").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("CP_ADECUACIONES_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 11: CP_RETIRO_ACTIVOS
+// ============================================================================
+
+// Regla: CP_RETIRO_ACTIVOS tipo
+rule "Validar CP_RETIRO_ACTIVOS tipo"
+when
+    $rule: Rule(getData().get("CP_RETIRO_ACTIVOS") != null && !isEmpty(getData().get("CP_RETIRO_ACTIVOS")) && !getData().get("CP_RETIRO_ACTIVOS").toString().matches("^-?\\d+$"))
+then
+    $rule.put("CP_RETIRO_ACTIVOS", "Error en Estructura. Inconsistencia en el campo CP_RETIRO_ACTIVOS con el valor: " + $rule.getData().get("CP_RETIRO_ACTIVOS") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: CP_RETIRO_ACTIVOS longitud
+rule "Validar CP_RETIRO_ACTIVOS longitud"
+when
+    $rule: Rule(getData().get("CP_RETIRO_ACTIVOS") != null && !isEmpty(getData().get("CP_RETIRO_ACTIVOS")) && getData().get("CP_RETIRO_ACTIVOS").toString().length() > 20)
+then
+    $rule.put("CP_RETIRO_ACTIVOS", "Error en Estructura. Inconsistencia en el campo CP_RETIRO_ACTIVOS con el valor: " + $rule.getData().get("CP_RETIRO_ACTIVOS") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: CP_RETIRO_ACTIVOS valores admisibles
+rule "Validar CP_RETIRO_ACTIVOS valores_admisibles"
+when
+    $rule: Rule(getData().get("CP_RETIRO_ACTIVOS") != null && getData().get("CP_RETIRO_ACTIVOS").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_RETIRO_ACTIVOS").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("CP_RETIRO_ACTIVOS", "Error en Estructura. Inconsistencia en el campo CP_RETIRO_ACTIVOS con el valor: " + $rule.getData().get("CP_RETIRO_ACTIVOS") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: CP_RETIRO_ACTIVOS válido
+rule "Validar CP_RETIRO_ACTIVOS correcto"
+when
+    $rule: Rule(getData().get("CP_RETIRO_ACTIVOS") != null && getData().get("CP_RETIRO_ACTIVOS").toString().matches("^-?\\d+$") && new java.math.BigDecimal(getData().get("CP_RETIRO_ACTIVOS").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("CP_RETIRO_ACTIVOS_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 12: OTROS_COSTOS
+// ============================================================================
+
+// Regla: OTROS_COSTOS tipo
+rule "Validar OTROS_COSTOS tipo"
+when
+    $rule: Rule(getData().get("OTROS_COSTOS") != null && !isEmpty(getData().get("OTROS_COSTOS")) && !isInteger(getData().get("OTROS_COSTOS")))
+then
+    $rule.put("OTROS_COSTOS", "Error en Estructura. Inconsistencia en el campo OTROS_COSTOS con el valor: " + $rule.getData().get("OTROS_COSTOS") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: OTROS_COSTOS longitud
+rule "Validar OTROS_COSTOS longitud"
+when
+    $rule: Rule(getData().get("OTROS_COSTOS") != null && !isEmpty(getData().get("OTROS_COSTOS")) && getData().get("OTROS_COSTOS").toString().length() > 20)
+then
+    $rule.put("OTROS_COSTOS", "Error en Estructura. Inconsistencia en el campo OTROS_COSTOS con el valor: " + $rule.getData().get("OTROS_COSTOS") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: OTROS_COSTOS valores admisibles
+rule "Validar OTROS_COSTOS valores_admisibles"
+when
+    $rule: Rule(getData().get("OTROS_COSTOS") != null && isInteger(getData().get("OTROS_COSTOS")) && new java.math.BigDecimal(getData().get("OTROS_COSTOS").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("OTROS_COSTOS", "Error en Estructura. Inconsistencia en el campo OTROS_COSTOS con el valor: " + $rule.getData().get("OTROS_COSTOS") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: OTROS_COSTOS válido
+rule "Validar OTROS_COSTOS correcto"
+when
+    $rule: Rule(getData().get("OTROS_COSTOS") != null && isInteger(getData().get("OTROS_COSTOS")) && new java.math.BigDecimal(getData().get("OTROS_COSTOS").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("OTROS_COSTOS_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 13: COSTOS_TOTALES
+// ============================================================================
+
+// Regla: COSTOS_TOTALES tipo
+rule "Validar COSTOS_TOTALES tipo"
+when
+    $rule: Rule(getData().get("COSTOS_TOTALES") != null && !isEmpty(getData().get("COSTOS_TOTALES")) && !isInteger(getData().get("COSTOS_TOTALES")))
+then
+    $rule.put("COSTOS_TOTALES", "Error en Estructura. Inconsistencia en el campo COSTOS_TOTALES con el valor: " + $rule.getData().get("COSTOS_TOTALES") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: COSTOS_TOTALES longitud
+rule "Validar COSTOS_TOTALES longitud"
+when
+    $rule: Rule(getData().get("COSTOS_TOTALES") != null && !isEmpty(getData().get("COSTOS_TOTALES")) && getData().get("COSTOS_TOTALES").toString().length() > 20)
+then
+    $rule.put("COSTOS_TOTALES", "Error en Estructura. Inconsistencia en el campo COSTOS_TOTALES con el valor: " + $rule.getData().get("COSTOS_TOTALES") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: COSTOS_TOTALES valores admisibles
+rule "Validar COSTOS_TOTALES valores_admisibles"
+when
+    $rule: Rule(getData().get("COSTOS_TOTALES") != null && isInteger(getData().get("COSTOS_TOTALES")) && new java.math.BigDecimal(getData().get("COSTOS_TOTALES").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("COSTOS_TOTALES", "Error en Estructura. Inconsistencia en el campo COSTOS_TOTALES con el valor: " + $rule.getData().get("COSTOS_TOTALES") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: COSTOS_TOTALES válido
+rule "Validar COSTOS_TOTALES correcto"
+when
+    $rule: Rule(getData().get("COSTOS_TOTALES") != null && isInteger(getData().get("COSTOS_TOTALES")) && new java.math.BigDecimal(getData().get("COSTOS_TOTALES").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("COSTOS_TOTALES_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 14: COSTOS_TOTALES_MW (OBLIGATORIO)
+// ============================================================================
+
+// Regla: COSTOS_TOTALES_MW obligatorio
+rule "Validar COSTOS_TOTALES_MW obligatorio"
+when
+    $rule: Rule( isEmpty(getData().get("COSTOS_TOTALES_MW")))
+then
+    $rule.put("COSTOS_TOTALES_MW", "Error en Estructura. Inconsistencia en el campo COSTOS_TOTALES_MW con el valor: " + $rule.getData().get("COSTOS_TOTALES_MW") + ", el campo está vacío. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: COSTOS_TOTALES_MW tipo
+rule "Validar COSTOS_TOTALES_MW tipo"
+when
+    $rule: Rule(getData().get("COSTOS_TOTALES_MW") != null && !isEmpty(getData().get("COSTOS_TOTALES_MW")) && !isInteger(getData().get("COSTOS_TOTALES_MW")))
+then
+    $rule.put("COSTOS_TOTALES_MW", "Error en Estructura. Inconsistencia en el campo COSTOS_TOTALES_MW con el valor: " + $rule.getData().get("COSTOS_TOTALES_MW") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: COSTOS_TOTALES_MW longitud
+rule "Validar COSTOS_TOTALES_MW longitud"
+when
+    $rule: Rule(getData().get("COSTOS_TOTALES_MW") != null && !isEmpty(getData().get("COSTOS_TOTALES_MW")) && getData().get("COSTOS_TOTALES_MW").toString().length() > 20)
+then
+    $rule.put("COSTOS_TOTALES_MW", "Error en Estructura. Inconsistencia en el campo COSTOS_TOTALES_MW con el valor: " + $rule.getData().get("COSTOS_TOTALES_MW") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: COSTOS_TOTALES_MW valores admisibles
+rule "Validar COSTOS_TOTALES_MW valores_admisibles"
+when
+    $rule: Rule(getData().get("COSTOS_TOTALES_MW") != null && isInteger(getData().get("COSTOS_TOTALES_MW")) && new java.math.BigDecimal(getData().get("COSTOS_TOTALES_MW").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("COSTOS_TOTALES_MW", "Error en Estructura. Inconsistencia en el campo COSTOS_TOTALES_MW con el valor: " + $rule.getData().get("COSTOS_TOTALES_MW") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: COSTOS_TOTALES_MW válido
+rule "Validar COSTOS_TOTALES_MW correcto"
+when
+    $rule: Rule(getData().get("COSTOS_TOTALES_MW") != null && isInteger(getData().get("COSTOS_TOTALES_MW")) && new java.math.BigDecimal(getData().get("COSTOS_TOTALES_MW").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("COSTOS_TOTALES_MW_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 15: DEPRECIACION_ACUM (OBLIGATORIO)
+// ============================================================================
+
+// Regla: DEPRECIACION_ACUM obligatorio
+rule "Validar DEPRECIACION_ACUM obligatorio"
+when
+    $rule: Rule( isEmpty(getData().get("DEPRECIACION_ACUM")))
+then
+    $rule.put("DEPRECIACION_ACUM", "Error en Estructura. Inconsistencia en el campo DEPRECIACION_ACUM con el valor: " + $rule.getData().get("DEPRECIACION_ACUM") + ", el campo está vacío. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: DEPRECIACION_ACUM tipo
+rule "Validar DEPRECIACION_ACUM tipo"
+when
+    $rule: Rule(getData().get("DEPRECIACION_ACUM") != null && !isEmpty(getData().get("DEPRECIACION_ACUM")) && !isInteger(getData().get("DEPRECIACION_ACUM")))
+then
+    $rule.put("DEPRECIACION_ACUM", "Error en Estructura. Inconsistencia en el campo DEPRECIACION_ACUM con el valor: " + $rule.getData().get("DEPRECIACION_ACUM") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: DEPRECIACION_ACUM longitud
+rule "Validar DEPRECIACION_ACUM longitud"
+when
+    $rule: Rule(getData().get("DEPRECIACION_ACUM") != null && !isEmpty(getData().get("DEPRECIACION_ACUM")) && getData().get("DEPRECIACION_ACUM").toString().length() > 20)
+then
+    $rule.put("DEPRECIACION_ACUM", "Error en Estructura. Inconsistencia en el campo DEPRECIACION_ACUM con el valor: " + $rule.getData().get("DEPRECIACION_ACUM") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: DEPRECIACION_ACUM valores admisibles
+rule "Validar DEPRECIACION_ACUM valores_admisibles"
+when
+    $rule: Rule(getData().get("DEPRECIACION_ACUM") != null && isInteger(getData().get("DEPRECIACION_ACUM")) && new java.math.BigDecimal(getData().get("DEPRECIACION_ACUM").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("DEPRECIACION_ACUM", "Error en Estructura. Inconsistencia en el campo DEPRECIACION_ACUM con el valor: " + $rule.getData().get("DEPRECIACION_ACUM") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: DEPRECIACION_ACUM válido
+rule "Validar DEPRECIACION_ACUM correcto"
+when
+    $rule: Rule(getData().get("DEPRECIACION_ACUM") != null && isInteger(getData().get("DEPRECIACION_ACUM")) && new java.math.BigDecimal(getData().get("DEPRECIACION_ACUM").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("DEPRECIACION_ACUM_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 16: DETERIORO_ACUM (OBLIGATORIO)
+// ============================================================================
+
+// Regla: DETERIORO_ACUM obligatorio
+rule "Validar DETERIORO_ACUM obligatorio"
+when
+    $rule: Rule( isEmpty(getData().get("DETERIORO_ACUM")))
+then
+    $rule.put("DETERIORO_ACUM", "Error en Estructura. Inconsistencia en el campo DETERIORO_ACUM con el valor: " + $rule.getData().get("DETERIORO_ACUM") + ", el campo está vacío. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: DETERIORO_ACUM tipo
+rule "Validar DETERIORO_ACUM tipo"
+when
+    $rule: Rule(getData().get("DETERIORO_ACUM") != null && !isEmpty(getData().get("DETERIORO_ACUM")) && !isInteger(getData().get("DETERIORO_ACUM")))
+then
+    $rule.put("DETERIORO_ACUM", "Error en Estructura. Inconsistencia en el campo DETERIORO_ACUM con el valor: " + $rule.getData().get("DETERIORO_ACUM") + ", el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " );
+end
+
+// Regla: DETERIORO_ACUM longitud
+rule "Validar DETERIORO_ACUM longitud"
+when
+    $rule: Rule(getData().get("DETERIORO_ACUM") != null && !isEmpty(getData().get("DETERIORO_ACUM")) && getData().get("DETERIORO_ACUM").toString().length() > 20)
+then
+    $rule.put("DETERIORO_ACUM", "Error en Estructura. Inconsistencia en el campo DETERIORO_ACUM con el valor: " + $rule.getData().get("DETERIORO_ACUM") + ", tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " );
+end
+
+// Regla: DETERIORO_ACUM valores admisibles
+rule "Validar DETERIORO_ACUM valores_admisibles"
+when
+    $rule: Rule(getData().get("DETERIORO_ACUM") != null && isInteger(getData().get("DETERIORO_ACUM")) && new java.math.BigDecimal(getData().get("DETERIORO_ACUM").toString()).compareTo(java.math.BigDecimal.ZERO) < 0)
+then
+    $rule.put("DETERIORO_ACUM", "Error en Estructura. Inconsistencia en el campo DETERIORO_ACUM con el valor: " + $rule.getData().get("DETERIORO_ACUM") + ", el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: " );
+end
+
+// Regla: DETERIORO_ACUM válido
+rule "Validar DETERIORO_ACUM correcto"
+when
+    $rule: Rule(getData().get("DETERIORO_ACUM") != null && isInteger(getData().get("DETERIORO_ACUM")) && new java.math.BigDecimal(getData().get("DETERIORO_ACUM").toString()).compareTo(java.math.BigDecimal.ZERO) >= 0)
+then
+    $rule.put("DETERIORO_ACUM_estado", "ok");
+end

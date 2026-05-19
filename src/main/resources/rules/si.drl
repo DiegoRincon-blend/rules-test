@@ -1,0 +1,170 @@
+package rules
+import com.merkagro.sena.edu.co.apirulesprueba.dto.Rule
+
+// FUNCIONES REUTILIZABLES
+
+function boolean isNotEmpty(Object value) { return value != null && !value.toString().isBlank(); }
+
+function boolean isInteger(Object value) {
+    if (value == null) return false;
+    String s = value.toString();
+    return !s.isEmpty() && s.chars().allMatch(Character::isDigit);
+}
+
+function boolean isNegative(Object value) {
+    if (value == null) return false;
+    String s = value.toString();
+    if (s.length() < 2 || s.charAt(0) != '-') return false;
+    return s.chars().skip(1).allMatch(Character::isDigit);
+}
+
+
+function boolean isAlphanumeric(Object value) {
+    return value != null  && value.toString().matches("^[A-Za-z0-9]+$");
+}
+
+function boolean validarLongitud(Object value, int min, int max) {
+    if(value == null) return false;
+    int len = value.toString().length();
+    return len >= min && len <= max;
+}
+
+
+
+// ============================================================================
+// CAMPO 1: CODIGO_SIC
+// ============================================================================
+
+// Regla: CODIGO_SIC obligatorio
+rule "Validar CODIGO_SIC requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get("CODIGO_SIC"), !isNotEmpty($data) )
+then
+    $rule.put( "CODIGO_SIC", "Error en Estructura. Inconsistencia en el campo CODIGO_SIC el campo está vacío. Por favor revisar el lineamiento y validar la línea: " + "." );
+end
+
+// Regla: CODIGO_SIC formato válido (longitud exacta 4)
+rule "Validar CODIGO_SIC formato"
+    salience 90
+when
+    $rule: Rule( $data : data.get("CODIGO_SIC"), isNotEmpty($data), !validarLongitud($data, 4, 4) )
+then
+    $rule.put( "CODIGO_SIC", "Error en Estructura. Inconsistencia en el campo CODIGO_SIC con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " + "." );
+end
+
+// Regla: CODIGO_SIC debe ser STRING
+rule "Validar CODIGO_SIC tipo STRING"
+    salience 80
+when
+    $rule: Rule( $data : data.get("CODIGO_SIC"), isNotEmpty($data), validarLongitud($data, 4, 4), !isAlphanumeric($data) )
+then
+    $rule.put( "CODIGO_SIC", "Error en Estructura. Inconsistencia en el campo CODIGO_SIC con el valor: '" + $data.toString() + "' contiene caracteres no permitidos( puntos, tildes, guiones, etc. ), por favor revisar el lineamiento de cargue y validar la línea: " + "." );
+end
+
+// Regla: CODIGO_SIC válido
+rule "Validar CODIGO_SIC correcto"
+    salience 70
+when
+    $rule: Rule( $data : data.get("CODIGO_SIC"), isNotEmpty($data), validarLongitud($data, 4, 4), isAlphanumeric($data) )
+then
+    $rule.put("CODIGO_SIC_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: ENERGIA_GENERADA
+// ============================================================================
+
+// Regla: ENERGIA_GENERADA obligatorio
+rule "Validar ENERGIA_GENERADA requerido"
+    salience 100
+    activation-group "ENERGIA_GENERADA"
+when
+    $rule: Rule( $data : data.get("ENERGIA_GENERADA"), !isNotEmpty( $data ) )
+then
+    $rule.put( "ENERGIA_GENERADA", "Error en Estructura. Inconsistencia en el campo ENERGIA_GENERADA el campo está vacío. Por favor revisar el lineamiento y validar la línea: " + "." );
+end
+
+// Regla: ENERGIA_GENERADA debe ser numérico entero
+rule "Validar ENERGIA_GENERADA tipo entero"
+    salience 90
+    activation-group "ENERGIA_GENERADA"
+when
+    $rule: Rule( $data : data.get("ENERGIA_GENERADA"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "ENERGIA_GENERADA", "Error en Estructura. Inconsistencia en el campo ENERGIA_GENERADA con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: " + "." );
+end
+
+// Regla: ENERGIA_GENERADA debe ser >= 0
+rule "Validar ENERGIA_GENERADA valor positivo"
+    salience 80
+    activation-group "ENERGIA_GENERADA"
+when
+    $rule: Rule( $data : data.get("ENERGIA_GENERADA"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "ENERGIA_GENERADA", "Error en Estructura. Inconsistencia en el campo ENERGIA_GENERADA con el valor: '" + $data.toString() + "', el campo acepta valores numéricos positivos o iguales a 0, por favor validar la línea: " + "." );
+end
+
+// Regla: ENERGIA_GENERADA longitud máxima 20
+rule "Validar ENERGIA_GENERADA longitud"
+    salience 70
+    activation-group "ENERGIA_GENERADA"
+when
+    $rule: Rule( $data : data.get("ENERGIA_GENERADA"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "ENERGIA_GENERADA", "Error en Estructura. Inconsistencia en el campo ENERGIA_GENERADA con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " + "." );
+end
+
+// Regla: ENERGIA_GENERADA válido
+rule "Validar ENERGIA_GENERADA correcto"
+    salience 60
+    activation-group "ENERGIA_GENERADA"
+when
+    $rule: Rule( $data : data.get("ENERGIA_GENERADA"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("ENERGIA_GENERADA_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 3: CV_INSUMOS_VARIOS
+// ============================================================================
+
+// Regla: CV_INSUMOS_VARIOS tipo entero
+rule "Validar CV_INSUMOS_VARIOS tipo entero"
+    salience 100
+    activation-group "CV_INSUMOS_VARIOS"
+when
+    $rule: Rule( $data : data.get("CV_INSUMOS_VARIOS"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "CV_INSUMOS_VARIOS", "Error en Estructura. Inconsistencia en el campo CV_INSUMOS_VARIOS con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: CV_INSUMOS_VARIOS valor positivo
+rule "Validar CV_INSUMOS_VARIOS valor positivo"
+    salience 80
+    activation-group "CV_INSUMOS_VARIOS"
+when
+    $rule: Rule( $data : data.get("CV_INSUMOS_VARIOS"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "CV_INSUMOS_VARIOS", "Error en Estructura. Inconsistencia en el campo CV_INSUMOS_VARIOS con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: CV_INSUMOS_VARIOS longitud
+rule "Validar CV_INSUMOS_VARIOS longitud"
+    salience 70
+    activation-group "CV_INSUMOS_VARIOS"
+when
+    $rule: Rule( $data : data.get("CV_INSUMOS_VARIOS"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "CV_INSUMOS_VARIOS", "Error en Estructura. Inconsistencia en el campo CV_INSUMOS_VARIOS con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: CV_INSUMOS_VARIOS válido
+rule "Validar CV_INSUMOS_VARIOS correcto"
+    salience 60
+    activation-group "CV_INSUMOS_VARIOS"
+when
+    $rule: Rule( $data : data.get("CV_INSUMOS_VARIOS"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("CV_INSUMOS_VARIOS_estado", "ok");
+end

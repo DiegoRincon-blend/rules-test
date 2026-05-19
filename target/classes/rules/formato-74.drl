@@ -1,0 +1,738 @@
+package rules
+import com.merkagro.sena.edu.co.apirulesprueba.dto.Rule
+
+// FUNCIONES REUTILIZABLES
+
+function boolean isNotEmpty(Object value) { return value != null && !value.toString().isBlank(); }
+
+function boolean isInteger(Object value) {
+    if (value == null) return false;
+    String s = value.toString();
+    return !s.isEmpty() && s.chars().allMatch(Character::isDigit);
+}
+
+function boolean isNegative(Object value) {
+    if (value == null) return false;
+    String s = value.toString();
+    if (s.length() < 2 || s.charAt(0) != '-') return false;
+    return s.chars().skip(1).allMatch(Character::isDigit);
+}
+
+
+function boolean isAlphanumeric(Object value) {
+    if(value == null) return false;
+    return value.toString().chars().allMatch(c -> (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'));
+}
+
+function boolean validarLongitud(Object value, int min, int max) {
+    if(value == null) return false;
+    int len = value.toString().length();
+    return len >= min && len <= max;
+}
+
+// ============================================================================
+// CAMPO 1: CODIGO_SIC
+// ============================================================================
+
+// Regla: CODIGO_SIC obligatorio
+rule "Validar CODIGO_SIC requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get("CODIGO_SIC"), !isNotEmpty($data) )
+then
+    $rule.put( "CODIGO_SIC", "Error en Estructura. Inconsistencia en el campo CODIGO_SIC el campo está vacío. Por favor revisar el lineamiento y validar la línea: " + "." );
+end
+
+// Regla: CODIGO_SIC formato válido (longitud exacta 4)
+rule "Validar CODIGO_SIC formato"
+    salience 90
+when
+    $rule: Rule( $data : data.get("CODIGO_SIC"), isNotEmpty($data), !validarLongitud($data, 4, 4) )
+then
+    $rule.put( "CODIGO_SIC", "Error en Estructura. Inconsistencia en el campo CODIGO_SIC con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: " + "." );
+end
+
+// Regla: CODIGO_SIC debe ser STRING
+rule "Validar CODIGO_SIC tipo STRING"
+    salience 80
+when
+    $rule: Rule( $data : data.get("CODIGO_SIC"), isNotEmpty($data), validarLongitud($data, 4, 4), !isAlphanumeric($data) )
+then
+    $rule.put( "CODIGO_SIC", "Error en Estructura. Inconsistencia en el campo CODIGO_SIC con el valor: '" + $data.toString() + "' contiene caracteres no permitidos( puntos, tildes, guiones, etc. ), por favor revisar el lineamiento de cargue y validar la línea: " + "." );
+end
+
+// Regla: CODIGO_SIC válido
+rule "Validar CODIGO_SIC correcto"
+    salience 70
+when
+    $rule: Rule( $data : data.get("CODIGO_SIC"), isNotEmpty($data), validarLongitud($data, 4, 4), isAlphanumeric($data) )
+then
+    $rule.put("CODIGO_SIC_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO 1: CP_EQUIP_ELECT
+// ============================================================================
+
+// Regla: CP_EQUIP_ELECT tipo entero
+rule "Validar CP_EQUIP_ELECT tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("CP_EQUIP_ELECT"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "CP_EQUIP_ELECT", "Error en Estructura. Inconsistencia en el campo CP_EQUIP_ELECT con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: CP_EQUIP_ELECT valor positivo
+rule "Validar CP_EQUIP_ELECT valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("CP_EQUIP_ELECT"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "CP_EQUIP_ELECT", "Error en Estructura. Inconsistencia en el campo CP_EQUIP_ELECT con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: CP_EQUIP_ELECT longitud
+rule "Validar CP_EQUIP_ELECT longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("CP_EQUIP_ELECT"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "CP_EQUIP_ELECT", "Error en Estructura. Inconsistencia en el campo CP_EQUIP_ELECT con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: CP_EQUIP_ELECT válido
+rule "Validar CP_EQUIP_ELECT correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("CP_EQUIP_ELECT"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("CP_EQUIP_ELECT_estado", "ok");
+end
+// ============================================================================
+// CAMPO: INSTALACIONES_COMBUSTIBLE
+// ============================================================================
+
+// Regla: INSTALACIONES_COMBUSTIBLE tipo entero
+rule "Validar INSTALACIONES_COMBUSTIBLE tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("INSTALACIONES_COMBUSTIBLE"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "INSTALACIONES_COMBUSTIBLE", "Error en Estructura. Inconsistencia en el campo INSTALACIONES_COMBUSTIBLE con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: INSTALACIONES_COMBUSTIBLE valor positivo
+rule "Validar INSTALACIONES_COMBUSTIBLE valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("INSTALACIONES_COMBUSTIBLE"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "INSTALACIONES_COMBUSTIBLE", "Error en Estructura. Inconsistencia en el campo INSTALACIONES_COMBUSTIBLE con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: INSTALACIONES_COMBUSTIBLE longitud
+rule "Validar INSTALACIONES_COMBUSTIBLE longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("INSTALACIONES_COMBUSTIBLE"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "INSTALACIONES_COMBUSTIBLE", "Error en Estructura. Inconsistencia en el campo INSTALACIONES_COMBUSTIBLE con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: INSTALACIONES_COMBUSTIBLE válido
+rule "Validar INSTALACIONES_COMBUSTIBLE correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("INSTALACIONES_COMBUSTIBLE"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("INSTALACIONES_COMBUSTIBLE_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: CP_INSTRUM_CONTROL
+// ============================================================================
+
+// Regla: CP_INSTRUM_CONTROL tipo entero
+rule "Validar CP_INSTRUM_CONTROL tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("CP_INSTRUM_CONTROL"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "CP_INSTRUM_CONTROL", "Error en Estructura. Inconsistencia en el campo CP_INSTRUM_CONTROL con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: CP_INSTRUM_CONTROL valor positivo
+rule "Validar CP_INSTRUM_CONTROL valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("CP_INSTRUM_CONTROL"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "CP_INSTRUM_CONTROL", "Error en Estructura. Inconsistencia en el campo CP_INSTRUM_CONTROL con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: CP_INSTRUM_CONTROL longitud
+rule "Validar CP_INSTRUM_CONTROL longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("CP_INSTRUM_CONTROL"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "CP_INSTRUM_CONTROL", "Error en Estructura. Inconsistencia en el campo CP_INSTRUM_CONTROL con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: CP_INSTRUM_CONTROL válido
+rule "Validar CP_INSTRUM_CONTROL correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("CP_INSTRUM_CONTROL"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("CP_INSTRUM_CONTROL_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: CP_TRAT_AGUA
+// ============================================================================
+
+// Regla: CP_TRAT_AGUA tipo entero
+rule "Validar CP_TRAT_AGUA tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("CP_TRAT_AGUA"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "CP_TRAT_AGUA", "Error en Estructura. Inconsistencia en el campo CP_TRAT_AGUA con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: CP_TRAT_AGUA valor positivo
+rule "Validar CP_TRAT_AGUA valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("CP_TRAT_AGUA"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "CP_TRAT_AGUA", "Error en Estructura. Inconsistencia en el campo CP_TRAT_AGUA con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: CP_TRAT_AGUA longitud
+rule "Validar CP_TRAT_AGUA longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("CP_TRAT_AGUA"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "CP_TRAT_AGUA", "Error en Estructura. Inconsistencia en el campo CP_TRAT_AGUA con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: CP_TRAT_AGUA válido
+rule "Validar CP_TRAT_AGUA correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("CP_TRAT_AGUA"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("CP_TRAT_AGUA_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: CP_SUMIN_MONTAJE
+// ============================================================================
+
+// Regla: CP_SUMIN_MONTAJE tipo entero
+rule "Validar CP_SUMIN_MONTAJE tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("CP_SUMIN_MONTAJE"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "CP_SUMIN_MONTAJE", "Error en Estructura. Inconsistencia en el campo CP_SUMIN_MONTAJE con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: CP_SUMIN_MONTAJE valor positivo
+rule "Validar CP_SUMIN_MONTAJE valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("CP_SUMIN_MONTAJE"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "CP_SUMIN_MONTAJE", "Error en Estructura. Inconsistencia en el campo CP_SUMIN_MONTAJE con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: CP_SUMIN_MONTAJE longitud
+rule "Validar CP_SUMIN_MONTAJE longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("CP_SUMIN_MONTAJE"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "CP_SUMIN_MONTAJE", "Error en Estructura. Inconsistencia en el campo CP_SUMIN_MONTAJE con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: CP_SUMIN_MONTAJE válido
+rule "Validar CP_SUMIN_MONTAJE correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("CP_SUMIN_MONTAJE"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("CP_SUMIN_MONTAJE_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: CP_FLETES_SEGUROS
+// ============================================================================
+
+// Regla: CP_FLETES_SEGUROS tipo entero
+rule "Validar CP_FLETES_SEGUROS tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("CP_FLETES_SEGUROS"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "CP_FLETES_SEGUROS", "Error en Estructura. Inconsistencia en el campo CP_FLETES_SEGUROS con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: CP_FLETES_SEGUROS valor positivo
+rule "Validar CP_FLETES_SEGUROS valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("CP_FLETES_SEGUROS"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "CP_FLETES_SEGUROS", "Error en Estructura. Inconsistencia en el campo CP_FLETES_SEGUROS con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: CP_FLETES_SEGUROS longitud
+rule "Validar CP_FLETES_SEGUROS longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("CP_FLETES_SEGUROS"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "CP_FLETES_SEGUROS", "Error en Estructura. Inconsistencia en el campo CP_FLETES_SEGUROS con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: CP_FLETES_SEGUROS válido
+rule "Validar CP_FLETES_SEGUROS correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("CP_FLETES_SEGUROS"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("CP_FLETES_SEGUROS_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: CP_OBRAS_MONTAJES
+// ============================================================================
+
+// Regla: CP_OBRAS_MONTAJES tipo entero
+rule "Validar CP_OBRAS_MONTAJES tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("CP_OBRAS_MONTAJES"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "CP_OBRAS_MONTAJES", "Error en Estructura. Inconsistencia en el campo CP_OBRAS_MONTAJES con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: CP_OBRAS_MONTAJES valor positivo
+rule "Validar CP_OBRAS_MONTAJES valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("CP_OBRAS_MONTAJES"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "CP_OBRAS_MONTAJES", "Error en Estructura. Inconsistencia en el campo CP_OBRAS_MONTAJES con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: CP_OBRAS_MONTAJES longitud
+rule "Validar CP_OBRAS_MONTAJES longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("CP_OBRAS_MONTAJES"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "CP_OBRAS_MONTAJES", "Error en Estructura. Inconsistencia en el campo CP_OBRAS_MONTAJES con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: CP_OBRAS_MONTAJES válido
+rule "Validar CP_OBRAS_MONTAJES correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("CP_OBRAS_MONTAJES"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("CP_OBRAS_MONTAJES_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: CP_INTERCONEXION_ELECTRICA
+// ============================================================================
+
+// Regla: CP_INTERCONEXION_ELECTRICA tipo entero
+rule "Validar CP_INTERCONEXION_ELECTRICA tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("CP_INTERCONEXION_ELECTRICA"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "CP_INTERCONEXION_ELECTRICA", "Error en Estructura. Inconsistencia en el campo CP_INTERCONEXION_ELECTRICA con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: CP_INTERCONEXION_ELECTRICA valor positivo
+rule "Validar CP_INTERCONEXION_ELECTRICA valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("CP_INTERCONEXION_ELECTRICA"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "CP_INTERCONEXION_ELECTRICA", "Error en Estructura. Inconsistencia en el campo CP_INTERCONEXION_ELECTRICA con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: CP_INTERCONEXION_ELECTRICA longitud
+rule "Validar CP_INTERCONEXION_ELECTRICA longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("CP_INTERCONEXION_ELECTRICA"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "CP_INTERCONEXION_ELECTRICA", "Error en Estructura. Inconsistencia en el campo CP_INTERCONEXION_ELECTRICA con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: CP_INTERCONEXION_ELECTRICA válido
+rule "Validar CP_INTERCONEXION_ELECTRICA correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("CP_INTERCONEXION_ELECTRICA"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("CP_INTERCONEXION_ELECTRICA_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: CP_TERRENOS_LICENCIAMIENTOS
+// ============================================================================
+
+// Regla: CP_TERRENOS_LICENCIAMIENTOS tipo entero
+rule "Validar CP_TERRENOS_LICENCIAMIENTOS tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("CP_TERRENOS_LICENCIAMIENTOS"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "CP_TERRENOS_LICENCIAMIENTOS", "Error en Estructura. Inconsistencia en el campo CP_TERRENOS_LICENCIAMIENTOS con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: CP_TERRENOS_LICENCIAMIENTOS valor positivo
+rule "Validar CP_TERRENOS_LICENCIAMIENTOS valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("CP_TERRENOS_LICENCIAMIENTOS"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "CP_TERRENOS_LICENCIAMIENTOS", "Error en Estructura. Inconsistencia en el campo CP_TERRENOS_LICENCIAMIENTOS con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: CP_TERRENOS_LICENCIAMIENTOS longitud
+rule "Validar CP_TERRENOS_LICENCIAMIENTOS longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("CP_TERRENOS_LICENCIAMIENTOS"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "CP_TERRENOS_LICENCIAMIENTOS", "Error en Estructura. Inconsistencia en el campo CP_TERRENOS_LICENCIAMIENTOS con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: CP_TERRENOS_LICENCIAMIENTOS válido
+rule "Validar CP_TERRENOS_LICENCIAMIENTOS correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("CP_TERRENOS_LICENCIAMIENTOS"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("CP_TERRENOS_LICENCIAMIENTOS_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: CP_ADECUACIONES
+// ============================================================================
+
+// Regla: CP_ADECUACIONES tipo entero
+rule "Validar CP_ADECUACIONES tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("CP_ADECUACIONES"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "CP_ADECUACIONES", "Error en Estructura. Inconsistencia en el campo CP_ADECUACIONES con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: CP_ADECUACIONES valor positivo
+rule "Validar CP_ADECUACIONES valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("CP_ADECUACIONES"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "CP_ADECUACIONES", "Error en Estructura. Inconsistencia en el campo CP_ADECUACIONES con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: CP_ADECUACIONES longitud
+rule "Validar CP_ADECUACIONES longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("CP_ADECUACIONES"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "CP_ADECUACIONES", "Error en Estructura. Inconsistencia en el campo CP_ADECUACIONES con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: CP_ADECUACIONES válido
+rule "Validar CP_ADECUACIONES correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("CP_ADECUACIONES"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("CP_ADECUACIONES_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: CP_RETIRO_ACTIVOS
+// ============================================================================
+
+// Regla: CP_RETIRO_ACTIVOS tipo entero
+rule "Validar CP_RETIRO_ACTIVOS tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("CP_RETIRO_ACTIVOS"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "CP_RETIRO_ACTIVOS", "Error en Estructura. Inconsistencia en el campo CP_RETIRO_ACTIVOS con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: CP_RETIRO_ACTIVOS valor positivo
+rule "Validar CP_RETIRO_ACTIVOS valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("CP_RETIRO_ACTIVOS"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "CP_RETIRO_ACTIVOS", "Error en Estructura. Inconsistencia en el campo CP_RETIRO_ACTIVOS con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: CP_RETIRO_ACTIVOS longitud
+rule "Validar CP_RETIRO_ACTIVOS longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("CP_RETIRO_ACTIVOS"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "CP_RETIRO_ACTIVOS", "Error en Estructura. Inconsistencia en el campo CP_RETIRO_ACTIVOS con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: CP_RETIRO_ACTIVOS válido
+rule "Validar CP_RETIRO_ACTIVOS correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("CP_RETIRO_ACTIVOS"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("CP_RETIRO_ACTIVOS_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: OTROS_COSTOS
+// ============================================================================
+
+// Regla: OTROS_COSTOS tipo entero
+rule "Validar OTROS_COSTOS tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("OTROS_COSTOS"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "OTROS_COSTOS", "Error en Estructura. Inconsistencia en el campo OTROS_COSTOS con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: OTROS_COSTOS valor positivo
+rule "Validar OTROS_COSTOS valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("OTROS_COSTOS"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "OTROS_COSTOS", "Error en Estructura. Inconsistencia en el campo OTROS_COSTOS con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: OTROS_COSTOS longitud
+rule "Validar OTROS_COSTOS longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("OTROS_COSTOS"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "OTROS_COSTOS", "Error en Estructura. Inconsistencia en el campo OTROS_COSTOS con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: OTROS_COSTOS válido
+rule "Validar OTROS_COSTOS correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("OTROS_COSTOS"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("OTROS_COSTOS_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: COSTOS_TOTALES
+// ============================================================================
+
+// Regla: COSTOS_TOTALES tipo entero
+rule "Validar COSTOS_TOTALES tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("COSTOS_TOTALES"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "COSTOS_TOTALES", "Error en Estructura. Inconsistencia en el campo COSTOS_TOTALES con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: COSTOS_TOTALES valor positivo
+rule "Validar COSTOS_TOTALES valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("COSTOS_TOTALES"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "COSTOS_TOTALES", "Error en Estructura. Inconsistencia en el campo COSTOS_TOTALES con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: COSTOS_TOTALES longitud
+rule "Validar COSTOS_TOTALES longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("COSTOS_TOTALES"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "COSTOS_TOTALES", "Error en Estructura. Inconsistencia en el campo COSTOS_TOTALES con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: COSTOS_TOTALES válido
+rule "Validar COSTOS_TOTALES correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("COSTOS_TOTALES"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("COSTOS_TOTALES_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: COSTOS_TOTALES_MW
+// ============================================================================
+
+// Regla: COSTOS_TOTALES_MW obligatorio
+rule "Validar COSTOS_TOTALES_MW requerido"
+    salience 110
+when
+    $rule: Rule( $data : data.get("COSTOS_TOTALES_MW"), !isNotEmpty($data) )
+then
+    $rule.put( "COSTOS_TOTALES_MW", "Error en Estructura. Inconsistencia en el campo COSTOS_TOTALES_MW el campo está vacío. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: COSTOS_TOTALES_MW tipo entero
+rule "Validar COSTOS_TOTALES_MW tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("COSTOS_TOTALES_MW"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "COSTOS_TOTALES_MW", "Error en Estructura. Inconsistencia en el campo COSTOS_TOTALES_MW con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: COSTOS_TOTALES_MW valor positivo
+rule "Validar COSTOS_TOTALES_MW valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("COSTOS_TOTALES_MW"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "COSTOS_TOTALES_MW", "Error en Estructura. Inconsistencia en el campo COSTOS_TOTALES_MW con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: COSTOS_TOTALES_MW longitud
+rule "Validar COSTOS_TOTALES_MW longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("COSTOS_TOTALES_MW"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "COSTOS_TOTALES_MW", "Error en Estructura. Inconsistencia en el campo COSTOS_TOTALES_MW con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: COSTOS_TOTALES_MW válido
+rule "Validar COSTOS_TOTALES_MW correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("COSTOS_TOTALES_MW"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("COSTOS_TOTALES_MW_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: DEPRECIACION_ACUM
+// ============================================================================
+
+// Regla: DEPRECIACION_ACUM obligatorio
+rule "Validar DEPRECIACION_ACUM requerido"
+    salience 110
+when
+    $rule: Rule( $data : data.get("DEPRECIACION_ACUM"), !isNotEmpty($data) )
+then
+    $rule.put( "DEPRECIACION_ACUM", "Error en Estructura. Inconsistencia en el campo DEPRECIACION_ACUM el campo está vacío. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: DEPRECIACION_ACUM tipo entero
+rule "Validar DEPRECIACION_ACUM tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("DEPRECIACION_ACUM"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "DEPRECIACION_ACUM", "Error en Estructura. Inconsistencia en el campo DEPRECIACION_ACUM con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: DEPRECIACION_ACUM valor positivo
+rule "Validar DEPRECIACION_ACUM valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("DEPRECIACION_ACUM"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "DEPRECIACION_ACUM", "Error en Estructura. Inconsistencia en el campo DEPRECIACION_ACUM con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: DEPRECIACION_ACUM longitud
+rule "Validar DEPRECIACION_ACUM longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("DEPRECIACION_ACUM"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "DEPRECIACION_ACUM", "Error en Estructura. Inconsistencia en el campo DEPRECIACION_ACUM con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: DEPRECIACION_ACUM válido
+rule "Validar DEPRECIACION_ACUM correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("DEPRECIACION_ACUM"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("DEPRECIACION_ACUM_estado", "ok");
+end
+
+// ============================================================================
+// CAMPO: DETERIORO_ACUM
+// ============================================================================
+
+// Regla: DETERIORO_ACUM obligatorio
+rule "Validar DETERIORO_ACUM requerido"
+    salience 110
+when
+    $rule: Rule( $data : data.get("DETERIORO_ACUM"), !isNotEmpty($data) )
+then
+    $rule.put( "DETERIORO_ACUM", "Error en Estructura. Inconsistencia en el campo DETERIORO_ACUM el campo está vacío. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: DETERIORO_ACUM tipo entero
+rule "Validar DETERIORO_ACUM tipo entero"
+    salience 100
+when
+    $rule: Rule( $data : data.get("DETERIORO_ACUM"), isNotEmpty($data), !isInteger($data), !isNegative($data) )
+then
+    $rule.put( "DETERIORO_ACUM", "Error en Estructura. Inconsistencia en el campo DETERIORO_ACUM con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea: ." );
+end
+
+// Regla: DETERIORO_ACUM valor positivo
+rule "Validar DETERIORO_ACUM valor positivo"
+    salience 80
+when
+    $rule: Rule( $data : data.get("DETERIORO_ACUM"), isNotEmpty($data), isNegative($data) )
+then
+    $rule.put( "DETERIORO_ACUM", "Error en Estructura. Inconsistencia en el campo DETERIORO_ACUM con el valor: '" + $data.toString() + "', el campo acepta valores númericos positivos o iguales a 0, por favor validar la línea: ." );
+end
+
+// Regla: DETERIORO_ACUM longitud
+rule "Validar DETERIORO_ACUM longitud"
+    salience 70
+when
+    $rule: Rule( $data : data.get("DETERIORO_ACUM"), isNotEmpty($data), isInteger($data), !validarLongitud($data, 1, 20) )
+then
+    $rule.put( "DETERIORO_ACUM", "Error en Estructura. Inconsistencia en el campo DETERIORO_ACUM con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea: ." );
+end
+
+// Regla: DETERIORO_ACUM válido
+rule "Validar DETERIORO_ACUM correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get("DETERIORO_ACUM"), isNotEmpty($data), isInteger($data), !isNegative($data), validarLongitud($data, 1, 20) )
+then
+    $rule.put("DETERIORO_ACUM_estado", "ok");
+end
+

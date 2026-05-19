@@ -1,0 +1,5 @@
+/home/diego_rincon/SuperServicios-Blend/api-rules-prueba/src/main/java/com/merkagro/sena/edu/co/apirulesprueba/ApiRulesPruebaApplication.java
+/home/diego_rincon/SuperServicios-Blend/api-rules-prueba/src/main/java/com/merkagro/sena/edu/co/apirulesprueba/config/DroolsBeanFactory.java
+/home/diego_rincon/SuperServicios-Blend/api-rules-prueba/src/main/java/com/merkagro/sena/edu/co/apirulesprueba/controller/RulesController.java
+/home/diego_rincon/SuperServicios-Blend/api-rules-prueba/src/main/java/com/merkagro/sena/edu/co/apirulesprueba/dto/Rule.java
+/home/diego_rincon/SuperServicios-Blend/api-rules-prueba/src/main/java/com/merkagro/sena/edu/co/apirulesprueba/services/DroolsService.java

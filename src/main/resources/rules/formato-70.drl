@@ -1,0 +1,778 @@
+package rules
+import com.merkagro.sena.edu.co.apirulesprueba.dto.Rule
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
+import java.time.format.DateTimeParseException;
+
+
+// FUNCIONES REUTILIZABLES
+
+function boolean isNotEmpty(Object value) {
+    return value != null && !value.toString().isBlank();
+}
+
+function boolean isInteger(Object value) {
+    if(value == null) return false;
+    String s = value.toString();
+    if(s.isEmpty()) return false;
+    int start = (s.charAt(0) == '-') ? 1 : 0;
+    if(s.length() == start) return false;
+    return s.substring(start).chars().allMatch(Character::isDigit);
+}
+
+function boolean isDecimal(String value) {
+    if(value == null) return false;
+    int start = (value.charAt(0) == '-') ? 1 : 0;
+        long dotCount = value.substring(start).chars()
+            .filter(c -> c == '.')
+            .count();
+        return dotCount <= 1 && value.substring(start).chars()
+            .allMatch(c -> Character.isDigit(c) || c == '.');
+}
+
+function boolean isValidDate(String value) {
+    if(value == null || value.length() != 10) return false;
+    if (value.charAt(2) != '-' || value.charAt(5) != '-') return false;
+    try {
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd-MM-uuu").withResolverStyle(ResolverStyle.STRICT);
+        LocalDate.parse(value, fmt);
+        return true;
+    } catch (DateTimeParseException e) {
+        return false;
+    }
+}
+
+function boolean isAlphanumeric(Object value) {
+    if(value == null) return false;
+    return value.toString().chars().allMatch(c -> (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'));
+}
+
+function boolean isAlphanumericNomPlanta(Object value) {
+    if(value == null) return false;
+    return value.toString().chars().allMatch(c -> (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == ' ' || c == '-');
+}
+
+function boolean isDecimalInRange(String value, int maxInt, int maxDec) {
+    if(value == null || value.isBlank()) return false;
+    String regex = "^-?\\d{1," + maxInt + "}(\\.\\d{1," + maxDec + "})?$";
+    return value.matches(regex);
+}
+
+function boolean validarLongitud(Object value, int min, int max) {
+    if(value == null) return false;
+    int len = value.toString().length();
+    return len >= min && len <= max;
+}
+
+function boolean isNegative(Object value) {
+    if(value == null) return false;
+    String s = value.toString();
+    if(s.length() < 2 || s.charAt(0) != '-') return false;
+    return s.chars().skip(1).allMatch(c -> Character.isDigit(c) || c == '.');
+}
+
+// ============================================================================
+// REGLAS PARA NOM_PLANTA
+// ============================================================================
+
+rule "Validar NOM_PLANTA requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "NOM_PLANTA" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "NOM_PLANTA", "Error en Estructura. Inconsistencia en el campo NOM_PLANTA el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar NOM_PLANTA longitud"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "NOM_PLANTA" ), isNotEmpty( $data ), !validarLongitud( $data, 1, 100 ) )
+then
+    $rule.put( "NOM_PLANTA", "Error en Estructura. Inconsistencia en el campo NOM_PLANTA con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar NOM_PLANTA formato"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "NOM_PLANTA" ), isNotEmpty( $data ), validarLongitud( $data, 1, 100 ), !isAlphanumericNomPlanta( $data ) )
+then
+    $rule.put( "NOM_PLANTA", "Error en Estructura. Inconsistencia en el campo NOM_PLANTA con el valor: '" + $data.toString() + "' contiene caracteres no permitidos( puntos, tildes, etc. ). Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar NOM_PLANTA correcto"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "NOM_PLANTA" ), isNotEmpty( $data ), validarLongitud( $data, 1, 100 ), isAlphanumericNomPlanta( $data ) )
+then
+    $rule.put( "NOM_PLANTA_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA TIPO_PLANTA
+// ============================================================================
+
+rule "Validar TIPO_PLANTA requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "TIPO_PLANTA" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "TIPO_PLANTA", "Error en Estructura. Inconsistencia en el campo TIPO_PLANTA el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar TIPO_PLANTA tipo dato"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "TIPO_PLANTA" ), isNotEmpty( $data ), !isInteger( $data ) )
+then
+    $rule.put( "TIPO_PLANTA", "Error en Estructura. Inconsistencia en el campo TIPO_PLANTA con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar TIPO_PLANTA longitud"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "TIPO_PLANTA" ), isNotEmpty( $data ), isInteger( $data ), !validarLongitud( $data, 1, 2 ) )
+then
+    $rule.put( "TIPO_PLANTA", "Error en Estructura. Inconsistencia en el campo TIPO_PLANTA con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar TIPO_PLANTA valores admisibles"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "TIPO_PLANTA" ), isNotEmpty( $data ), isInteger( $data ), validarLongitud( $data, 1, 2 ) )
+    eval( !java.util.Arrays.asList( "1","2","3","4","5","6","7","8","10","11" ).contains( $data.toString().trim() ) )
+then
+    $rule.put( "TIPO_PLANTA", "Error en Estructura. Inconsistencia en el campo TIPO_PLANTA con el valor: '" + $data.toString() + "', los valores del campo no son admisibles. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar TIPO_PLANTA correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get( "TIPO_PLANTA" ), isNotEmpty( $data ), isInteger( $data ), validarLongitud( $data, 1, 2 ) )
+    eval( java.util.Arrays.asList( "1","2","3","4","5","6","7","8","10","11" ).contains( $data.toString().trim() ) )
+then
+    $rule.put( "TIPO_PLANTA_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA REC_PRIMARIO
+// ============================================================================
+
+rule "Validar REC_PRIMARIO requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "REC_PRIMARIO" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "REC_PRIMARIO", "Error en Estructura. Inconsistencia en el campo REC_PRIMARIO el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar REC_PRIMARIO tipo dato"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "REC_PRIMARIO" ), isNotEmpty( $data ), !isInteger( $data ) )
+then
+    $rule.put( "REC_PRIMARIO", "Error en Estructura. Inconsistencia en el campo REC_PRIMARIO con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar REC_PRIMARIO longitud"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "REC_PRIMARIO" ), isNotEmpty( $data ), isInteger( $data ), !validarLongitud( $data, 1, 2 ) )
+then
+    $rule.put( "REC_PRIMARIO", "Error en Estructura. Inconsistencia en el campo REC_PRIMARIO con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar REC_PRIMARIO valores admisibles"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "REC_PRIMARIO" ), isNotEmpty( $data ), isInteger( $data ), validarLongitud( $data, 1, 2 ) )
+    eval( !java.util.Arrays.asList( "1","2","3","4","5","6","7","8","9","10" ).contains( $data.toString().trim() ) )
+then
+    $rule.put( "REC_PRIMARIO", "Error en Estructura. Inconsistencia en el campo REC_PRIMARIO con el valor: '" + $data.toString() + "', los valores del campo no son admisibles. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar REC_PRIMARIO correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get( "REC_PRIMARIO" ), isNotEmpty( $data ), isInteger( $data ), validarLongitud( $data, 1, 2 ) )
+    eval( java.util.Arrays.asList( "1","2","3","4","5","6","7","8","9","10" ).contains( $data.toString().trim() ) )
+then
+    $rule.put( "REC_PRIMARIO_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA PUNTO_CONEXION
+// ============================================================================
+
+rule "Validar PUNTO_CONEXION requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "PUNTO_CONEXION" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "PUNTO_CONEXION", "Error en Estructura. Inconsistencia en el campo PUNTO_CONEXION el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar PUNTO_CONEXION formato"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "PUNTO_CONEXION" ), isNotEmpty( $data ), validarLongitud( $data, 1, 50 ), !isAlphanumeric( $data ) )
+then
+    $rule.put( "PUNTO_CONEXION", "Error en Estructura. Inconsistencia en el campo PUNTO_CONEXION con el valor: '" + $data.toString() + "' contiene caracteres no permitidos( puntos, tildes, guiones, etc. ), por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+
+rule "Validar PUNTO_CONEXION longitud"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "PUNTO_CONEXION" ), isNotEmpty( $data ), !validarLongitud( $data, 1, 50 ) )
+then
+    $rule.put( "PUNTO_CONEXION", "Error en Estructura. Inconsistencia en el campo PUNTO_CONEXION con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+
+
+rule "Validar PUNTO_CONEXION correcto"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "PUNTO_CONEXION" ), isNotEmpty( $data ), validarLongitud( $data, 1, 50 ), isAlphanumeric( $data ) )
+then
+    $rule.put( "PUNTO_CONEXION_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA DANE_NIU
+// ============================================================================
+
+rule "Validar DANE_NIU requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "DANE_NIU" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "DANE_NIU", "Error en Estructura. Inconsistencia en el campo DANE_NIU el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar DANE_NIU longitud"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "DANE_NIU" ), isNotEmpty( $data ), !validarLongitud( $data, 5, 5 ) )
+then
+    $rule.put( "DANE_NIU", "Error en Estructura. Inconsistencia en el campo DANE_NIU con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar DANE_NIU formato"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "DANE_NIU" ), isNotEmpty( $data ), validarLongitud( $data, 5, 5 ), !isAlphanumeric( $data ) )
+then
+    $rule.put( "DANE_NIU", "Error en Estructura. Inconsistencia en el campo DANE_NIU con el valor: '" + $data.toString() + "' contiene caracteres no permitidos( puntos, tildes, guiones, etc. ), por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar DANE_NIU correcto"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "DANE_NIU" ), isNotEmpty( $data ), validarLongitud( $data, 5, 5 ), isAlphanumeric( $data ) )
+then
+    $rule.put( "DANE_NIU_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA CAP_TOTAL_INST(Decimal, 4 enteros, 2 decimales, >= 0)
+// ============================================================================
+
+rule "Validar CAP_TOTAL_INST requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "CAP_TOTAL_INST" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "CAP_TOTAL_INST", "Error en Estructura. Inconsistencia en el campo CAP_TOTAL_INST el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar CAP_TOTAL_INST tipo dato"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "CAP_TOTAL_INST" ), isNotEmpty( $data ), !isDecimal( $data.toString() ) )
+then
+    $rule.put( "CAP_TOTAL_INST", "Error en Datos. Inconsistencia en el campo CAP_TOTAL_INST con el valor: '" + $data.toString() + "', el campo debe tener formato numérico( entero o decimal ), por favor validar la línea:" );
+end
+
+rule "Validar CAP_TOTAL_INST longitud"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "CAP_TOTAL_INST" ), isNotEmpty( $data ), isDecimal( $data.toString() ), !isDecimalInRange( $data.toString(), 4, 2 ) )
+then
+    $rule.put( "CAP_TOTAL_INST", "Error en Datos. Inconsistencia en el campo CAP_TOTAL_INST con el valor: '" + $data.toString() + "', la parte entera o decimal tiene una longitud fuera de rango. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar CAP_TOTAL_INST valores admisibles"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "CAP_TOTAL_INST" ), isNotEmpty( $data ), isDecimal( $data.toString() ), isDecimalInRange( $data.toString(), 4, 2 ), isNegative( $data ) )
+then
+    $rule.put( "CAP_TOTAL_INST", "Error en Estructura. Inconsistencia en el campo CAP_TOTAL_INST con el valor: '" + $data.toString() + "', el campo acepta valores numéricos positivos o iguales a 0, por favor validar la línea:" );
+end
+
+rule "Validar CAP_TOTAL_INST correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get( "CAP_TOTAL_INST" ), isNotEmpty( $data ), isDecimal( $data.toString() ), isDecimalInRange( $data.toString(), 4, 2 ), !isNegative( $data ) )
+then
+    $rule.put( "CAP_TOTAL_INST_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA MIN_TECN_OPERACION(Decimal, 4 enteros, 2 decimales, >= 0)
+// ============================================================================
+
+rule "Validar MIN_TECN_OPERACION requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "MIN_TECN_OPERACION" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "MIN_TECN_OPERACION", "Error en Estructura. Inconsistencia en el campo MIN_TECN_OPERACION el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar MIN_TECN_OPERACION tipo dato"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "MIN_TECN_OPERACION" ), isNotEmpty( $data ), !isDecimal( $data.toString() ) )
+then
+    $rule.put( "MIN_TECN_OPERACION", "Error en Datos. Inconsistencia en el campo MIN_TECN_OPERACION con el valor: '" + $data.toString() + "', el campo debe tener formato numérico( entero o decimal ), por favor validar la línea:" );
+end
+
+rule "Validar MIN_TECN_OPERACION longitud"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "MIN_TECN_OPERACION" ), isNotEmpty( $data ), isDecimal( $data.toString() ), !isDecimalInRange( $data.toString(), 4, 2 ) )
+then
+    $rule.put( "MIN_TECN_OPERACION", "Error en Datos. Inconsistencia en el campo MIN_TECN_OPERACION con el valor: '" + $data.toString() + "', la parte entera o decimal tiene una longitud fuera de rango. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar MIN_TECN_OPERACION valores admisibles"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "MIN_TECN_OPERACION" ), isNotEmpty( $data ), isDecimal( $data.toString() ), isDecimalInRange( $data.toString(), 4, 2 ), isNegative( $data ) )
+then
+    $rule.put( "MIN_TECN_OPERACION", "Error en Estructura. Inconsistencia en el campo MIN_TECN_OPERACION con el valor: '" + $data.toString() + "', el campo acepta valores numéricos positivos o iguales a 0, por favor validar la línea:" );
+end
+
+rule "Validar MIN_TECN_OPERACION correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get( "MIN_TECN_OPERACION" ), isNotEmpty( $data ), isDecimal( $data.toString() ), isDecimalInRange( $data.toString(), 4, 2 ), !isNegative( $data ) )
+then
+    $rule.put( "MIN_TECN_OPERACION_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA CAPACIDAD_EFECTIVA(Decimal, 4 enteros, 2 decimales, >= 0)
+// ============================================================================
+
+rule "Validar CAPACIDAD_EFECTIVA requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "CAPACIDAD_EFECTIVA" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "CAPACIDAD_EFECTIVA", "Error en Estructura. Inconsistencia en el campo CAPACIDAD_EFECTIVA el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar CAPACIDAD_EFECTIVA tipo dato"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "CAPACIDAD_EFECTIVA" ), isNotEmpty( $data ), !isDecimal( $data.toString() ) )
+then
+    $rule.put( "CAPACIDAD_EFECTIVA", "Error en Datos. Inconsistencia en el campo CAPACIDAD_EFECTIVA con el valor: '" + $data.toString() + "', el campo debe tener formato numérico( entero o decimal ), por favor validar la línea:" );
+end
+
+rule "Validar CAPACIDAD_EFECTIVA longitud"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "CAPACIDAD_EFECTIVA" ), isNotEmpty( $data ), isDecimal( $data.toString() ), !isDecimalInRange( $data.toString(), 4, 2 ) )
+then
+    $rule.put( "CAPACIDAD_EFECTIVA", "Error en Datos. Inconsistencia en el campo CAPACIDAD_EFECTIVA con el valor: '" + $data.toString() + "', la parte entera o decimal tiene una longitud fuera de rango. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar CAPACIDAD_EFECTIVA valores admisibles"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "CAPACIDAD_EFECTIVA" ), isNotEmpty( $data ), isDecimal( $data.toString() ), isDecimalInRange( $data.toString(), 4, 2 ), isNegative( $data ) )
+then
+    $rule.put( "CAPACIDAD_EFECTIVA", "Error en Estructura. Inconsistencia en el campo CAPACIDAD_EFECTIVA con el valor: '" + $data.toString() + "', el campo acepta valores numéricos positivos o iguales a 0, por favor validar la línea:" );
+end
+
+rule "Validar CAPACIDAD_EFECTIVA correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get( "CAPACIDAD_EFECTIVA" ), isNotEmpty( $data ), isDecimal( $data.toString() ), isDecimalInRange( $data.toString(), 4, 2 ), !isNegative( $data ) )
+then
+    $rule.put( "CAPACIDAD_EFECTIVA_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA FEC_OPERACION_FPO(Fecha dd-MM-yyyy, <= periodo de cargue)
+// ============================================================================
+
+rule "Validar FEC_OPERACION_FPO requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "FEC_OPERACION_FPO" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "FEC_OPERACION_FPO", "Error en Estructura. Inconsistencia en el campo FEC_OPERACION_FPO el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar FEC_OPERACION_FPO longitud"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "FEC_OPERACION_FPO" ), isNotEmpty( $data ), !validarLongitud( $data, 10, 10 ) )
+then
+    $rule.put( "FEC_OPERACION_FPO", "Error en Estructura. Inconsistencia en el campo FEC_OPERACION_FPO con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar FEC_OPERACION_FPO tipo dato"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "FEC_OPERACION_FPO" ), isNotEmpty( $data ), validarLongitud( $data, 10, 10 ), !isValidDate( $data.toString() ) )
+then
+    $rule.put( "FEC_OPERACION_FPO", "Error en Estructura. Inconsistencia en el campo FEC_OPERACION_FPO con el valor: '" + $data.toString() + "', tiene un formato inválido o no corresponde a una fecha real. El formato fecha válido es <dd-mm-yyyy>, por favor validar la línea:" );
+end
+
+rule "Validar FEC_OPERACION_FPO valores admisibles"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "FEC_OPERACION_FPO" ), isNotEmpty( $data ), validarLongitud( $data, 10, 10 ), isValidDate( $data.toString() ) )
+    eval( java.time.LocalDate.parse( $data.toString(), java.time.format.DateTimeFormatter.ofPattern( "dd-MM-yyyy" ) ).isAfter( java.time.LocalDate.now() ) )
+then
+    $rule.put( "FEC_OPERACION_FPO", "Error en Datos. Inconsistencia en el campo FEC_OPERACION_FPO con el valor: '" + $data.toString() + "', no se admiten fechas futuras al periodo de cargue de información. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar FEC_OPERACION_FPO correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get( "FEC_OPERACION_FPO" ), isNotEmpty( $data ), validarLongitud( $data, 10, 10 ), isValidDate( $data.toString() ) )
+    eval( !java.time.LocalDate.parse( $data.toString(), java.time.format.DateTimeFormatter.ofPattern( "dd-MM-yyyy" ) ).isAfter( java.time.LocalDate.now() ) )
+then
+    $rule.put( "FEC_OPERACION_FPO_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA FAC_CONV_HIDRAULICO(Decimal, 4 enteros, 2 decimales, >= 0)
+// ============================================================================
+
+rule "Validar FAC_CONV_HIDRAULICO requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "FAC_CONV_HIDRAULICO" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "FAC_CONV_HIDRAULICO", "Error en Estructura. Inconsistencia en el campo FAC_CONV_HIDRAULICO el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar FAC_CONV_HIDRAULICO tipo dato"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "FAC_CONV_HIDRAULICO" ), isNotEmpty( $data ), !isDecimal( $data.toString() ) )
+then
+    $rule.put( "FAC_CONV_HIDRAULICO", "Error en Datos. Inconsistencia en el campo FAC_CONV_HIDRAULICO con el valor: '" + $data + "', el campo debe tener formato numérico( entero o decimal ), por favor validar la línea:" );
+end
+
+rule "Validar FAC_CONV_HIDRAULICO longitud"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "FAC_CONV_HIDRAULICO" ), isNotEmpty( $data ), isDecimal( $data.toString() ), !isDecimalInRange( $data.toString(), 4, 2 ) )
+then
+    $rule.put( "FAC_CONV_HIDRAULICO", "Error en Datos. Inconsistencia en el campo FAC_CONV_HIDRAULICO con el valor: '" + $data + "', la parte entera o decimal tiene una longitud fuera de rango. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar FAC_CONV_HIDRAULICO valores admisibles"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "FAC_CONV_HIDRAULICO" ), isNotEmpty( $data ), isDecimal( $data.toString() ), isDecimalInRange( $data.toString(), 4, 2 ), isNegative( $data ) )
+then
+    $rule.put( "FAC_CONV_HIDRAULICO", "Error en Estructura. Inconsistencia en el campo FAC_CONV_HIDRAULICO con el valor: '" + $data + "', el campo acepta valores numéricos positivos o iguales a 0, por favor validar la línea:" );
+end
+
+rule "Validar FAC_CONV_HIDRAULICO correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get( "FAC_CONV_HIDRAULICO" ), isNotEmpty( $data ), isDecimal( $data.toString() ), isDecimalInRange( $data.toString(), 4, 2 ), !isNegative( $data ) )
+then
+    $rule.put( "FAC_CONV_HIDRAULICO_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA ENERGIA_GENERADA(Entero, longitud <= 20, >= 0)
+// ============================================================================
+
+rule "Validar ENERGIA_GENERADA requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "ENERGIA_GENERADA" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "ENERGIA_GENERADA", "Error en Estructura. Inconsistencia en el campo ENERGIA_GENERADA el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar ENERGIA_GENERADA tipo dato"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "ENERGIA_GENERADA" ), isNotEmpty( $data ), !isInteger( $data ) )
+then
+    $rule.put( "ENERGIA_GENERADA", "Error en Estructura. Inconsistencia en el campo ENERGIA_GENERADA con el valor: '" + $data + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar ENERGIA_GENERADA longitud"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "ENERGIA_GENERADA" ), isNotEmpty( $data ), isInteger( $data ), !validarLongitud( $data, 1, 20 ) )
+then
+    $rule.put( "ENERGIA_GENERADA", "Error en Estructura. Inconsistencia en el campo ENERGIA_GENERADA con el valor: '" + $data + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar ENERGIA_GENERADA valores admisibles"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "ENERGIA_GENERADA" ), isNotEmpty( $data ), isInteger( $data ), validarLongitud( $data, 1, 20 ), isNegative( $data ) )
+then
+    $rule.put( "ENERGIA_GENERADA", "Error en Estructura. Inconsistencia en el campo ENERGIA_GENERADA con el valor: '" + $data + "', el campo acepta valores numéricos positivos o iguales a 0, por favor validar la línea:" );
+end
+
+rule "Validar ENERGIA_GENERADA correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get( "ENERGIA_GENERADA" ), isNotEmpty( $data ), isInteger( $data ), validarLongitud( $data, 1, 20 ), !isNegative( $data ) )
+then
+    $rule.put( "ENERGIA_GENERADA_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA CODIGO_SIC(Alfanumérico, longitud exacta 4)
+// ============================================================================
+
+rule "Validar CODIGO_SIC requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "CODIGO_SIC" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "CODIGO_SIC", "Error en Estructura. Inconsistencia en el campo CODIGO_SIC el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar CODIGO_SIC longitud"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "CODIGO_SIC" ), isNotEmpty( $data ), !validarLongitud( $data, 4, 4 ) )
+then
+    $rule.put( "CODIGO_SIC", "Error en Estructura. Inconsistencia en el campo CODIGO_SIC con el valor: '" + $data + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar CODIGO_SIC formato"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "CODIGO_SIC" ), isNotEmpty( $data ), validarLongitud( $data, 4, 4 ), !isAlphanumeric( $data ) )
+then
+    $rule.put( "CODIGO_SIC", "Error en Estructura. Inconsistencia en el campo CODIGO_SIC con el valor: '" + $data + "' contiene caracteres no permitidos( puntos, tildes, guiones, etc. ), por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar CODIGO_SIC correcto"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "CODIGO_SIC" ), isNotEmpty( $data ), validarLongitud( $data, 4, 4 ), isAlphanumeric( $data ) )
+then
+    $rule.put( "CODIGO_SIC_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA ID_EMPRESA(Entero, longitud <= 6)
+// ============================================================================
+
+rule "Validar ID_EMPRESA requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "ID_EMPRESA" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "ID_EMPRESA", "Error en Estructura. Inconsistencia en el campo ID_EMPRESA el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar ID_EMPRESA tipo dato"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "ID_EMPRESA" ), isNotEmpty( $data ), !isInteger( $data ) )
+then
+    $rule.put( "ID_EMPRESA", "Error en Estructura. Inconsistencia en el campo ID_EMPRESA con el valor: '" + $data + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar ID_EMPRESA longitud"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "ID_EMPRESA" ), isNotEmpty( $data ), isInteger( $data ), !validarLongitud( $data, 1, 6 ) )
+then
+    $rule.put( "ID_EMPRESA", "Error en Estructura. Inconsistencia en el campo ID_EMPRESA con el valor: '" + $data + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar ID_EMPRESA correcto"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "ID_EMPRESA" ), isNotEmpty( $data ), isInteger( $data ), validarLongitud( $data, 1, 6 ) )
+then
+    $rule.put( "ID_EMPRESA_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA NIT_PLANTA(Entero, longitud <= 20, > 0)
+// ============================================================================
+
+rule "Validar NIT_PLANTA requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "NIT_PLANTA" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "NIT_PLANTA", "Error en Estructura. Inconsistencia en el campo NIT_PLANTA el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar NIT_PLANTA tipo dato"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "NIT_PLANTA" ), isNotEmpty( $data ), !isInteger( $data ) )
+then
+    $rule.put( "NIT_PLANTA", "Error en Estructura. Inconsistencia en el campo NIT_PLANTA con el valor: '" + $data.toString() + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar NIT_PLANTA longitud"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "NIT_PLANTA" ), isNotEmpty( $data ), isInteger( $data ), !validarLongitud( $data, 1, 20 ) )
+then
+    $rule.put( "NIT_PLANTA", "Error en Estructura. Inconsistencia en el campo NIT_PLANTA con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar NIT_PLANTA valores admisibles"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "NIT_PLANTA" ), isNotEmpty( $data ), isInteger( $data ), validarLongitud( $data, 1, 20 ) )
+    eval( isNegative($data) || $data.toString().matches("^0+$") )
+then
+    $rule.put( "NIT_PLANTA", "Error en Datos. Inconsistencia en el campo NIT_PLANTA con el valor: '" + $data.toString() + "', el campo acepta valores numéricos positivos y mayores a 0, por favor validar la línea:" );
+end
+
+rule "Validar NIT_PLANTA correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get( "NIT_PLANTA" ), isNotEmpty( $data ), isInteger( $data ), validarLongitud( $data, 1, 20 ) )
+    eval( !isNegative($data) && !$data.toString().matches("^0+$") )
+then
+    $rule.put( "NIT_PLANTA_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA NIT_AGENTE_OPERACION(Alfanumérico, longitud <= 20)
+// ============================================================================
+
+rule "Validar NIT_AGENTE_OPERACION requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "NIT_AGENTE_OPERACION" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "NIT_AGENTE_OPERACION", "Error en Estructura. Inconsistencia en el campo NIT_AGENTE_OPERACION el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar NIT_AGENTE_OPERACION longitud"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "NIT_AGENTE_OPERACION" ), isNotEmpty( $data ), !validarLongitud( $data, 1, 20 ) )
+then
+    $rule.put( "NIT_AGENTE_OPERACION", "Error en Estructura. Inconsistencia en el campo NIT_AGENTE_OPERACION con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar NIT_AGENTE_OPERACION formato"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "NIT_AGENTE_OPERACION" ), isNotEmpty( $data ), validarLongitud( $data, 1, 20 ), !isAlphanumeric( $data ) )
+then
+    $rule.put( "NIT_AGENTE_OPERACION", "Error en Estructura. Inconsistencia en el campo NIT_AGENTE_OPERACION con el valor: '" + $data.toString() + "' contiene caracteres no permitidos( puntos, tildes, guiones, etc. ), por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar NIT_AGENTE_OPERACION correcto"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "NIT_AGENTE_OPERACION" ), isNotEmpty( $data ), validarLongitud( $data, 1, 20 ), isAlphanumeric( $data ) )
+then
+    $rule.put( "NIT_AGENTE_OPERACION_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA NIT_AGENTE_REPRESENTANTE(Alfanumérico, longitud <= 20)
+// ============================================================================
+
+rule "Validar NIT_AGENTE_REPRESENTANTE requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "NIT_AGENTE_REPRESENTANTE" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "NIT_AGENTE_REPRESENTANTE", "Error en Estructura. Inconsistencia en el campo NIT_AGENTE_REPRESENTANTE el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar NIT_AGENTE_REPRESENTANTE longitud"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "NIT_AGENTE_REPRESENTANTE" ), isNotEmpty( $data ), !validarLongitud( $data, 1, 20 ) )
+then
+    $rule.put( "NIT_AGENTE_REPRESENTANTE", "Error en Estructura. Inconsistencia en el campo NIT_AGENTE_REPRESENTANTE con el valor: '" + $data.toString() + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar NIT_AGENTE_REPRESENTANTE formato"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "NIT_AGENTE_REPRESENTANTE" ), isNotEmpty( $data ), validarLongitud( $data, 1, 20 ), !isAlphanumeric( $data ) )
+then
+    $rule.put( "NIT_AGENTE_REPRESENTANTE", "Error en Estructura. Inconsistencia en el campo NIT_AGENTE_REPRESENTANTE con el valor: '" + $data.toString() + "' contiene caracteres no permitidos( puntos, tildes, guiones, etc. ), por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar NIT_AGENTE_REPRESENTANTE correcto"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "NIT_AGENTE_REPRESENTANTE" ), isNotEmpty( $data ), validarLongitud( $data, 1, 20 ), isAlphanumeric( $data ) )
+then
+    $rule.put( "NIT_AGENTE_REPRESENTANTE_estado", "ok" );
+end
+
+// ============================================================================
+// REGLAS PARA NUM_EMPLEADOS(Entero, longitud <= 5, > 0)
+// ============================================================================
+
+rule "Validar NUM_EMPLEADOS requerido"
+    salience 100
+when
+    $rule: Rule( $data : data.get( "NUM_EMPLEADOS" ), !isNotEmpty( $data ) )
+then
+    $rule.put( "NUM_EMPLEADOS", "Error en Estructura. Inconsistencia en el campo NUM_EMPLEADOS el campo está vacío. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar NUM_EMPLEADOS tipo dato"
+    salience 90
+when
+    $rule: Rule( $data : data.get( "NUM_EMPLEADOS" ), isNotEmpty( $data ), !isInteger( $data ) )
+then
+    $rule.put( "NUM_EMPLEADOS", "Error en Estructura. Inconsistencia en el campo NUM_EMPLEADOS con el valor: '" + $data + "', el campo debe ser numérico entero, pero contiene un valor inválido. Por favor revisar el lineamiento y validar la línea:" );
+end
+
+rule "Validar NUM_EMPLEADOS longitud"
+    salience 80
+when
+    $rule: Rule( $data : data.get( "NUM_EMPLEADOS" ), isNotEmpty( $data ), isInteger( $data ), !validarLongitud( $data, 1, 5 ) )
+then
+    $rule.put( "NUM_EMPLEADOS", "Error en Estructura. Inconsistencia en el campo NUM_EMPLEADOS con el valor: '" + $data + "', tiene una longitud fuera del rango. Por favor revisar el lineamiento de cargue y validar la línea:" );
+end
+
+rule "Validar NUM_EMPLEADOS valores admisibles"
+    salience 70
+when
+    $rule: Rule( $data : data.get( "NUM_EMPLEADOS" ), isNotEmpty( $data ), isInteger( $data ), validarLongitud( $data, 1, 5 ) )
+    eval( isNegative($data) || $data.toString().matches("^0+$") )
+then
+    $rule.put( "NUM_EMPLEADOS", "Error en Datos. Inconsistencia en el campo NUM_EMPLEADOS con el valor: '" + $data + "', el campo acepta valores numéricos positivos y mayores a 0, por favor validar la línea:" );
+end
+
+rule "Validar NUM_EMPLEADOS correcto"
+    salience 60
+when
+    $rule: Rule( $data : data.get( "NUM_EMPLEADOS" ), isNotEmpty( $data ), isInteger( $data ), validarLongitud( $data, 1, 5 ) )
+    eval( !isNegative($data) && !$data.toString().matches("^0+$") )
+then
+    $rule.put( "NUM_EMPLEADOS_estado", "ok" );
+end
